@@ -11,7 +11,14 @@ function CinematicHero({ book }) {
   const [scene, setScene] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData ? 'final' : 'loading'
   );
+  const [doctorVisible, setDoctorVisible] = useState(false);
   const finished = scene === 'final';
+  const syncDoctor = (e) => {
+    const el = e.currentTarget;
+    if (Number.isFinite(el.duration) && el.duration - el.currentTime <= 4) {
+      setDoctorVisible(true);
+    }
+  };
   useEffect(() => {
     if (finished) return;
     const el = video.current;
@@ -49,15 +56,15 @@ function CinematicHero({ book }) {
     window.addEventListener('scroll', onScroll, { passive:true });
     return () => { cancelAnimationFrame(raf); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', leave); window.removeEventListener('scroll', onScroll); };
   }, [finished]);
-  return <section ref={hero} className={`a-hero a-cinema ${finished?'a-cinema-final':''}`} id="inicio" aria-label="Apresentação">
+  return <section ref={hero} className={`a-hero a-cinema ${finished?'a-cinema-final':''} ${doctorVisible?'a-doctor-live':''}`} id="inicio" aria-label="Apresentação">
     <div className="a-cinema-stage" aria-hidden="true">
       <div className="a-cinema-background">
         <img className="a-cinema-frame" src={clinic.heroImage} alt="" fetchPriority="high"/>
-        {!finished && <video ref={video} className={`a-cinema-video ${scene==='playing'?'is-playing':''}`} src={clinic.heroVideo} muted autoPlay playsInline preload="auto" onLoadedMetadata={e=>{e.currentTarget.playbackRate=1.65}} onPlaying={()=>setScene('playing')} onEnded={()=>setScene('final')} onError={()=>setScene('final')}/>}
+        {!finished && <video ref={video} className={`a-cinema-video ${scene==='playing'?'is-playing':''}`} src={clinic.heroVideo} muted autoPlay playsInline preload="auto" onLoadedMetadata={e=>{e.currentTarget.playbackRate=1.65}} onPlaying={e=>{setScene('playing');syncDoctor(e)}} onTimeUpdate={syncDoctor} onEnded={()=>setScene('final')} onError={()=>setScene('final')}/>}
       </div>
       <div className="a-cinema-light"/>
-      <div className="a-cinema-person"><img src={clinic.doctorImage} alt="" decoding="async" fetchPriority="high"/></div>
-      <div className="a-cinema-counter"><img className="a-cinema-frame" src={clinic.heroCounter} alt="" decoding="async"/></div>
+      <div className="a-cinema-person"><div className="a-cinema-person-glow"/><img src={clinic.doctorImage} alt="" decoding="async" fetchPriority="high"/></div>
+      <div className="a-cinema-floorfade"/>
       <div className="a-cinema-shade"/>
     </div>
     <div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>

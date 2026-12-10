@@ -56,38 +56,38 @@
   .a-hero-media,.a-hero-content,.a-hero-doctor{animation:none!important;opacity:1;transform:none}
 }
 
-/* AUREA: actual video, exact reception-counter foreground, interactive final frame. */
+/* AUREA: video hero with the dentist as protagonist. */
 .a-hero.a-cinema{--ax:0px;--ay:0px;--as:0px;min-height:max(610px,calc(100svh - 85px));background:#192b27;isolation:isolate;overflow:hidden}
 .a-cinema-stage{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.a-cinema-background,.a-cinema-counter{position:absolute;inset:-14px;transform:translate3d(var(--ax),calc(var(--ay) + var(--as)),0);transition:transform .38s ease-out}
-.a-cinema-background{z-index:0;background:#6f624e}
+.a-cinema-background{position:absolute;inset:-14px;z-index:0;transform:translate3d(var(--ax),calc(var(--ay) + var(--as)),0);transition:transform .38s ease-out;background:#6f624e}
 .a-cinema-frame,.a-cinema-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center;display:block}
 .a-cinema-video{opacity:0;transition:opacity .25s ease;pointer-events:none}
 .a-cinema-video.is-playing{opacity:1}
-.a-cinema-light{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#14242130,transparent 74%)}
-.a-cinema-person{position:absolute;z-index:2;right:clamp(12px,4vw,74px);bottom:-4%;height:92%;width:min(46vw,660px);opacity:0;transform:translate3d(calc(110px + var(--ax)*1.65),calc(var(--ay)*1.65 + var(--as)),0);transition:opacity .58s ease,transform .92s cubic-bezier(.18,.78,.26,1);pointer-events:none}
-.a-cinema-person img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 20px #32271e38)}
-.a-cinema-final .a-cinema-person{opacity:1;transform:translate3d(calc(var(--ax)*1.65),calc(var(--ay)*1.65 + var(--as)),0)}
-.a-cinema-counter{z-index:3;opacity:0;transition:transform .38s ease-out,opacity .12s linear}
-.a-cinema-final .a-cinema-counter{opacity:1}
-.a-cinema-shade{position:absolute;inset:0;z-index:4;background:linear-gradient(90deg,#10201eea 0%,#10201ebd 30%,#10201e44 54%,#10201e00 79%),linear-gradient(0deg,#101a19dc,transparent 18%)}
-.a-cinema .a-hero-content{z-index:3;max-width:56%;animation:a-enter .8s .15s both}
+.a-cinema-light{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#14242142 0%,#14242115 35%,transparent 74%)}
+.a-cinema-person{position:absolute;z-index:2;right:clamp(12px,4vw,74px);bottom:-2%;height:94%;width:min(48vw,700px);opacity:0;transform:translate3d(calc(118px + var(--ax)*1.55),calc(var(--ay)*1.25 + var(--as)),0);transition:opacity .48s ease,transform 1s cubic-bezier(.18,.78,.26,1);pointer-events:none}
+.a-cinema-person-glow{position:absolute;inset:12% 8% 10%;background:radial-gradient(ellipse at 52% 46%,rgba(215,191,135,.28) 0%,rgba(138,174,162,.12) 38%,rgba(16,26,25,0) 72%);z-index:0;filter:blur(14px)}
+.a-cinema-person img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 20px #32271e38);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 77%,#000d 87%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 77%,#000d 87%,transparent 100%)}
+.a-doctor-live .a-cinema-person,.a-cinema-final .a-cinema-person{opacity:1;transform:translate3d(calc(var(--ax)*1.55),calc(var(--ay)*1.25 + var(--as)),0)}
+.a-cinema-floorfade{position:absolute;left:0;right:0;bottom:0;height:18%;z-index:3;background:linear-gradient(to top,#101a19 0%,#101a19c9 35%,transparent 100%)}
+.a-cinema-shade{position:absolute;inset:0;z-index:4;background:linear-gradient(90deg,#10201eea 0%,#10201eb8 30%,#10201e4d 54%,#10201e00 79%),linear-gradient(0deg,#101a19d6,transparent 18%)}
+.a-cinema .a-hero-content{z-index:5;max-width:56%;animation:a-enter .8s .15s both}
 .a-cinema h1{font-size:clamp(63px,8.4vw,132px)}
-.a-cinema .a-hero-foot{z-index:4}
-.a-cinema-skip{position:absolute;bottom:55px;right:clamp(24px,8vw,130px);z-index:5;background:#101a19b8;color:#fff;border:1px solid #ffffff44!important;padding:10px 14px;font-size:11px;letter-spacing:.04em;border-radius:2px}
+.a-cinema .a-hero-foot{z-index:5}
+.a-cinema-skip{position:absolute;bottom:55px;right:clamp(24px,8vw,130px);z-index:6;background:#101a19b8;color:#fff;border:1px solid #ffffff44!important;padding:10px 14px;font-size:11px;letter-spacing:.04em;border-radius:2px}
 .a-cinema-skip span{margin-left:6px;color:var(--gold)}
 @media(max-width:800px){
  .a-hero.a-cinema{display:block;min-height:max(760px,calc(100svh - 70px));padding:43px 24px 0;background:#172824}
- .a-cinema .a-hero-content{max-width:100%;}
+ .a-cinema .a-hero-content{max-width:100%}
  .a-cinema h1{font-size:clamp(49px,10.6vw,76px)}
  .a-cinema .a-hero-desc{max-width:390px;margin:19px 0;font-size:14px}
  .a-cinema .a-eyebrow{font-size:9px;margin-bottom:18px}
- .a-cinema-stage{inset:auto 0 0;height:58%}
+ .a-cinema-stage{inset:auto 0 0;height:60%}
  .a-cinema-frame,.a-cinema-video{object-position:82% center}
- .a-cinema-person{width:min(85vw,430px);height:101%;right:0;bottom:-5%;transform:translate3d(80px,0,0)}
- .a-cinema-final .a-cinema-person{transform:none}
- .a-cinema-shade{background:linear-gradient(180deg,#172824 0%,#17282445 17%,transparent 35%),linear-gradient(0deg,#101a19c9 0%,transparent 19%)}
+ .a-cinema-person{width:min(88vw,430px);height:104%;right:-6%;bottom:-4%;transform:translate3d(80px,0,0)}
+ .a-doctor-live .a-cinema-person,.a-cinema-final .a-cinema-person{transform:translate3d(0,0,0)}
+ .a-cinema-floorfade{height:22%}
+ .a-cinema-shade{background:linear-gradient(180deg,#172824 0%,#1728244f 18%,transparent 35%),linear-gradient(0deg,#101a19cb 0%,transparent 19%)}
  .a-cinema-skip{right:24px;bottom:58px}
- .a-cinema-background,.a-cinema-counter{inset:0;transform:none}
+ .a-cinema-background{inset:0;transform:none}
 }
-@media(prefers-reduced-motion:reduce){.a-cinema-person,.a-cinema-counter,.a-cinema-background{transition:none!important;transform:none!important}.a-cinema .a-hero-content{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.a-cinema-person,.a-cinema-background{transition:none!important;transform:none!important}.a-cinema .a-hero-content{animation:none!important}.a-cinema-person{opacity:1}}

@@ -7,6 +7,7 @@ export const clinic = {
   heroImage: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1920&q=82',
   careImage: 'https://images.unsplash.com/photo-1657470179447-0f5aa16daa91?auto=format&fit=crop&w=1200&q=80',
   detailImage: 'https://images.unsplash.com/photo-1685022036266-7db6e5161ee1?auto=format&fit=crop&w=1200&q=80',
+  doctorImage: '/media/dentista/dentista-hero.webp',
   heroVideo: '', // Ex.: '/media/dentista/hero.mp4' após inserir o vídeo na pasta public.
   services: [
     { n:'01', title:'Estética dental', text:'Planejamento individualizado para valorizar a harmonia do seu sorriso.' },

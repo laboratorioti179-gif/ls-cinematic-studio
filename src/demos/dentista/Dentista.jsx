@@ -6,93 +6,63 @@ function Mark({ className = '' }) { return <svg className={className} viewBox="0
 function Brand(){return <span className="a-brand"><Mark/><span>AUREA<small>ODONTOLOGIA</small></span></span>}
 function Arrow(){return <span aria-hidden="true">↗</span>}
 function CinematicHero({ book }) {
-  const track = useRef(null);
   const hero = useRef(null);
   const video = useRef(null);
-  const [staticMode, setStaticMode] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData));
-  const [videoReady, setVideoReady] = useState(false);
+  const [scene, setScene] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData ? 'final' : 'loading'
+  );
+  const finished = scene === 'final';
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const change = () => setStaticMode(media.matches || Boolean(navigator.connection?.saveData));
-    media.addEventListener?.('change', change);
-    return () => media.removeEventListener?.('change', change);
-  }, []);
-  useEffect(() => {
-    const section = track.current;
-    const stage = hero.current;
+    if (finished) return;
     const el = video.current;
-    if (!section || !stage || staticMode || !el) return;
-    let raf = 0, target = 0, lastProgress = -1;
-    let x = 0, y = 0;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!el) return;
+    let active = true;
+    el.defaultMuted = true;
+    el.muted = true;
+    el.playbackRate = 1.65;
+    const finish = () => { if (active) setScene('final'); };
+    const timeout = window.setTimeout(finish, scene === 'loading' ? 2300 : 7500);
+    if (scene === 'loading') {
+      const promise = el.play();
+      promise?.catch(finish);
+    }
+    return () => { active = false; window.clearTimeout(timeout); };
+  }, [scene, finished]);
+  useEffect(() => {
+    if (!finished) return;
+    video.current?.pause();
+    const node = hero.current;
+    if (!node || !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    let raf = 0, x = 0, y = 0, scroll = 0;
     const render = () => {
       raf = 0;
-      const range = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
-      const progress = Math.max(0, Math.min(1, (stickyTop - section.getBoundingClientRect().top) / range));
-      if (Math.abs(progress - lastProgress) > .0005) {
-        stage.style.setProperty('--a-progress', String(progress));
-        lastProgress = progress;
-      }
-      stage.style.setProperty('--ax', `${x}px`);
-      stage.style.setProperty('--ay', `${y}px`);
-      if (Number.isFinite(el.duration) && el.duration > 0 && el.readyState >= 1) {
-        target = progress * Math.max(0, el.duration - 0.06);
-        // Keep only the newest scroll target; avoid flooding mobile video decoders.
-        if (!el.seeking && Math.abs(el.currentTime - target) >= .038) {
-          try { el.currentTime = target; } catch { /* Poster remains available. */ }
-        }
-      }
+      node.style.setProperty('--ax', `${x}px`);
+      node.style.setProperty('--ay', `${y}px`);
+      node.style.setProperty('--as', `${scroll}px`);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(render); };
-    const move = (e) => {
-      const rect = stage.getBoundingClientRect();
-      x = ((e.clientX - rect.left) / rect.width - .5) * 18;
-      y = ((e.clientY - rect.top) / rect.height - .5) * 12;
-      schedule();
-    };
+    const move = (e) => { const r = node.getBoundingClientRect(); x = ((e.clientX-r.left)/r.width-.5)*14; y = ((e.clientY-r.top)/r.height-.5)*9; schedule(); };
     const leave = () => { x = 0; y = 0; schedule(); };
-    el.pause();
-    el.addEventListener('loadedmetadata', schedule);
-    el.addEventListener('loadeddata', schedule);
-    el.addEventListener('seeked', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    if (finePointer) {
-      stage.addEventListener('pointermove', move, { passive: true });
-      stage.addEventListener('pointerleave', leave);
-    }
-    schedule();
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener('loadedmetadata', schedule);
-      el.removeEventListener('loadeddata', schedule);
-      el.removeEventListener('seeked', schedule);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      stage.removeEventListener('pointermove', move);
-      stage.removeEventListener('pointerleave', leave);
-    };
-  }, [staticMode]);
-  return <section ref={track} id="inicio" className={`a-cinema-scroll${staticMode ? ' a-cinema-static' : ''}`} aria-label="Apresentação">
-    <div ref={hero} className="a-hero a-cinema a-owner-hero">
-      <div className="a-cinema-stage" aria-hidden="true">
-        <div className="a-cinema-background">
-          <img className="a-cinema-frame" src={clinic.heroImage} alt="" fetchPriority="high"/>
-          {!staticMode && <video ref={video} className={`a-cinema-video${videoReady ? ' is-playing' : ''}`} src={clinic.heroVideo} poster={clinic.heroImage} muted playsInline preload="auto" disablePictureInPicture disableRemotePlayback onLoadedData={()=>setVideoReady(true)} onCanPlay={()=>setVideoReady(true)} onError={()=>{setVideoReady(false);setStaticMode(true)}}/>}
-        </div>
-        <div className="a-cinema-shade"/>
-        <div className="a-owner-position">
-          <div className="a-owner-portrait">
-            <img src={clinic.doctorImage} alt="" decoding="async" fetchPriority="high"/>
-          </div>
-        </div>
-        <div className="a-owner-ground"/>
+    const onScroll = () => { const r = node.getBoundingClientRect(); scroll = Math.min(12, Math.max(0, -r.top * .025)); schedule(); };
+    node.addEventListener('pointermove', move, { passive:true });
+    node.addEventListener('pointerleave', leave);
+    window.addEventListener('scroll', onScroll, { passive:true });
+    return () => { cancelAnimationFrame(raf); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', leave); window.removeEventListener('scroll', onScroll); };
+  }, [finished]);
+  return <section ref={hero} className={`a-hero a-cinema ${finished?'a-cinema-final':''}`} id="inicio" aria-label="Apresentação">
+    <div className="a-cinema-stage" aria-hidden="true">
+      <div className="a-cinema-background">
+        <img className="a-cinema-frame" src={clinic.heroImage} alt="" fetchPriority="high"/>
+        {!finished && <video ref={video} className={`a-cinema-video ${scene==='playing'?'is-playing':''}`} src={clinic.heroVideo} muted autoPlay playsInline preload="auto" onLoadedMetadata={e=>{e.currentTarget.playbackRate=1.65}} onPlaying={()=>setScene('playing')} onEnded={()=>setScene('final')} onError={()=>setScene('final')}/>}
       </div>
-      <div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>
-      <div className="a-hero-foot"><a href="#clinica">↓ &nbsp; EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div>
-      {!staticMode && <div className="a-scroll-indicator" aria-hidden="true"><span>ROLE PARA EXPLORAR</span><div><i/></div></div>}
+      <div className="a-cinema-light"/>
+      <div className="a-cinema-person"><img src={clinic.doctorImage} alt="" decoding="async" fetchPriority="high"/></div>
+      <div className="a-cinema-counter"><img className="a-cinema-frame" src={clinic.heroCounter} alt="" decoding="async"/></div>
+      <div className="a-cinema-shade"/>
     </div>
+    <div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>
+    {!finished && <button className="a-cinema-skip" onClick={()=>setScene('final')}>Pular apresentação <span aria-hidden="true">↗</span></button>}
+    <div className="a-hero-foot"><a href="#clinica">↓ &nbsp; EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div>
   </section>;
 }
 function Booking({ dialogRef }){

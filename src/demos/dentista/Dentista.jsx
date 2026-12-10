@@ -4,7 +4,11 @@ import { clinic } from './data.js';
 import './dentista.css';
 function Mark({ className = '' }) { return <svg className={className} viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M40 16C26 5 8 13 11 32c2 15 10 33 15 32 6-1 3-24 14-24s8 23 14 24c5 1 13-17 15-32C72 13 54 5 40 16Z" stroke="currentColor" strokeWidth="1.8"/><path d="M25 15q15 13 30 0" stroke="currentColor" strokeWidth="1.3"/></svg>; }
 function Brand(){return <span className="a-brand"><Mark/><span>AUREA<small>ODONTOLOGIA</small></span></span>}
-function Arrow(){return <span aria-hidden="true">↗</span>}
+function Arrow({ direction = 'diagonal' }) {
+  return <svg className="a-arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {direction === 'down' ? <path d="M12 4v15m-6-6 6 6 6-6"/> : <path d="M6 18 18 6M7 6h11v11"/>}
+  </svg>;
+}
 function CinematicHero({ book }) {
   const hero = useRef(null);
   const video = useRef(null);
@@ -68,8 +72,8 @@ function CinematicHero({ book }) {
       <div className="a-cinema-shade"/>
     </div>
     <div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>
-    {!finished && <button className="a-cinema-skip" onClick={()=>setScene('final')}>Pular apresentação <span aria-hidden="true">↗</span></button>}
-    <div className="a-hero-foot"><a href="#clinica">↓ &nbsp; EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div>
+    {!finished && <button className="a-cinema-skip" onClick={()=>setScene('final')}>Pular apresentação <Arrow/></button>}
+    <div className="a-hero-foot"><a href="#clinica"><Arrow direction="down"/> EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div>
   </section>;
 }
 function Booking({ dialogRef }){
@@ -112,7 +116,7 @@ function ClinicMenu({ onNavigate }) {
       A clínica <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </button>
     <div id="a-clinic-subnav" className="a-clinic-dropdown" hidden={!open}>
-      {clinicMenu.map(([name, url], i) => <a key={url} href={url} onClick={() => { setOpen(false); onNavigate(); }}><span className="a-clinic-index">0{i+1}</span><span>{name}</span><span aria-hidden="true" className="a-clinic-arrow">↗</span></a>)}
+      {clinicMenu.map(([name, url], i) => <a key={url} href={url} onClick={() => { setOpen(false); onNavigate(); }}><span className="a-clinic-index">0{i+1}</span><span>{name}</span><span aria-hidden="true" className="a-clinic-arrow"><Arrow/></span></a>)}
     </div>
   </div>;
 }
@@ -154,7 +158,7 @@ export default function Dentista(){
  const book=()=>dialog.current?.showModal();
  useEffect(()=>{document.title='AUREA Odontologia | Experiência demonstrativa';},[]);
  const nav=[['Início','#inicio'],['A clínica','#clinica'],['Tratamentos','#tratamentos'],['Sobre nós','#sobre-nos'],['Contato','#contato']];
- return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=>url==='#clinica'?<ClinicMenu key={url} onNavigate={()=>setMenu(false)}/>:<a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
+ return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=>url==='#clinica'?<ClinicMenu key={url} onNavigate={()=>setMenu(false)}/>:<a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação <Arrow/></button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
  <main><CinematicHero book={book}/>
 
 

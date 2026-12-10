@@ -5,11 +5,65 @@ import './dentista.css';
 function Mark({ className = '' }) { return <svg className={className} viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M40 16C26 5 8 13 11 32c2 15 10 33 15 32 6-1 3-24 14-24s8 23 14 24c5 1 13-17 15-32C72 13 54 5 40 16Z" stroke="currentColor" strokeWidth="1.8"/><path d="M25 15q15 13 30 0" stroke="currentColor" strokeWidth="1.3"/></svg>; }
 function Brand(){return <span className="a-brand"><Mark/><span>AUREA<small>ODONTOLOGIA</small></span></span>}
 function Arrow(){return <span aria-hidden="true">↗</span>}
-function Intro(){
-  const [show,setShow]=useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(()=>{if(!show)return;const timer=setTimeout(()=>setShow(false),1900);return()=>clearTimeout(timer)},[show]);
-  if(!show)return null;
-  return <div className="a-intro" onClick={()=>setShow(false)}><div className="a-intro-brand"><Mark/><span>AUREA</span><small>ODONTOLOGIA</small></div><button onClick={()=>setShow(false)} className="a-skip">Pular abertura →</button></div>;
+function CinematicHero({ book }) {
+  const hero = useRef(null);
+  const video = useRef(null);
+  const [scene, setScene] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData ? 'final' : 'loading'
+  );
+  const finished = scene === 'final';
+  useEffect(() => {
+    if (finished) return;
+    const el = video.current;
+    if (!el) return;
+    let active = true;
+    el.defaultMuted = true;
+    el.muted = true;
+    el.playbackRate = 1.65;
+    const finish = () => { if (active) setScene('final'); };
+    const timeout = window.setTimeout(finish, scene === 'loading' ? 2300 : 7500);
+    if (scene === 'loading') {
+      const promise = el.play();
+      promise?.catch(finish);
+    }
+    return () => { active = false; window.clearTimeout(timeout); };
+  }, [scene, finished]);
+  useEffect(() => {
+    if (!finished) return;
+    video.current?.pause();
+    const node = hero.current;
+    if (!node || !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    let raf = 0, x = 0, y = 0, scroll = 0;
+    const render = () => {
+      raf = 0;
+      node.style.setProperty('--ax', `${x}px`);
+      node.style.setProperty('--ay', `${y}px`);
+      node.style.setProperty('--as', `${scroll}px`);
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(render); };
+    const move = (e) => { const r = node.getBoundingClientRect(); x = ((e.clientX-r.left)/r.width-.5)*14; y = ((e.clientY-r.top)/r.height-.5)*9; schedule(); };
+    const leave = () => { x = 0; y = 0; schedule(); };
+    const onScroll = () => { const r = node.getBoundingClientRect(); scroll = Math.min(12, Math.max(0, -r.top * .025)); schedule(); };
+    node.addEventListener('pointermove', move, { passive:true });
+    node.addEventListener('pointerleave', leave);
+    window.addEventListener('scroll', onScroll, { passive:true });
+    return () => { cancelAnimationFrame(raf); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', leave); window.removeEventListener('scroll', onScroll); };
+  }, [finished]);
+  return <section ref={hero} className={`a-hero a-cinema ${finished?'a-cinema-final':''}`} id="inicio" aria-label="Apresentação">
+    <div className="a-cinema-stage" aria-hidden="true">
+      <div className="a-cinema-background">
+        <img className="a-cinema-frame" src={clinic.heroImage} alt="" fetchPriority="high"/>
+        {!finished && <video ref={video} className={`a-cinema-video ${scene==='playing'?'is-playing':''}`} src={clinic.heroVideo} muted autoPlay playsInline preload="auto" onLoadedMetadata={e=>{e.currentTarget.playbackRate=1.65}} onPlaying={()=>setScene('playing')} onEnded={()=>setScene('final')} onError={()=>setScene('final')}/>}
+      </div>
+      <div className="a-cinema-light"/>
+      <div className="a-cinema-person"><img src={clinic.doctorImage} alt="" decoding="async" fetchPriority="high"/></div>
+      <div className="a-cinema-counter"><img className="a-cinema-frame" src={clinic.heroCounter} alt="" decoding="async"/></div>
+      <div className="a-cinema-shade"/>
+    </div>
+    <div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>
+    {!finished && <button className="a-cinema-skip" onClick={()=>setScene('final')}>Pular apresentação <span aria-hidden="true">↗</span></button>}
+    <div className="a-hero-foot"><a href="#clinica">↓ &nbsp; EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div>
+  </section>;
 }
 function Booking({ dialogRef }){
   const [sent,setSent]=useState(false);
@@ -17,12 +71,12 @@ function Booking({ dialogRef }){
   return <dialog ref={dialogRef} className="a-dialog" onClose={()=>setSent(false)} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><div className="a-dialog-inner"><button className="a-close" aria-label="Fechar" onClick={()=>dialogRef.current.close()}>×</button><Mark className="a-dialog-mark"/><p className="a-eyebrow">SEU PRÓXIMO PASSO</p><h2>Solicite uma avaliação.</h2>{sent?<div role="status"><p>Fluxo de agendamento demonstrado com sucesso. Nenhuma informação foi enviada e nenhum horário foi reservado.</p><button className="a-btn" onClick={()=>dialogRef.current.close()}>Concluir <Arrow/></button></div>:<form onSubmit={submit}><p>{clinic.demo?'Este é um agendamento simulado. Nenhum dado pessoal é necessário.':'Escolha o motivo da consulta para iniciar o contato.'}</p><label htmlFor="a-service">Qual cuidado você procura?</label><select id="a-service" name="service" required defaultValue=""><option value="" disabled>Selecione uma opção</option>{clinic.services.map(s=><option key={s.n}>{s.title}</option>)}<option>Primeira avaliação</option></select><button className="a-btn" type="submit">{clinic.demo?'Simular solicitação':'Continuar no WhatsApp'} <Arrow/></button></form>}</div></dialog>
 }
 export default function Dentista(){
- const [menu,setMenu]=useState(false); const dialog=useRef(null); const [playVideo,setPlayVideo]=useState(false);
+ const [menu,setMenu]=useState(false); const dialog=useRef(null);
  const book=()=>dialog.current?.showModal();
- useEffect(()=>{document.title='AUREA Odontologia | Experiência demonstrativa';const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setPlayVideo(!media.matches && !navigator.connection?.saveData);update();media.addEventListener?.('change',update);return()=>media.removeEventListener?.('change',update)},[]);
+ useEffect(()=>{document.title='AUREA Odontologia | Experiência demonstrativa';},[]);
  const nav=[['Início','#inicio'],['A clínica','#clinica'],['Tratamentos','#tratamentos'],['Contato','#contato']];
- return <div className="a-site"><Intro/><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=><a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
- <main><section className="a-hero" id="inicio" aria-label="Apresentação"><div className="a-hero-media" style={{backgroundImage:`url(${clinic.heroImage})`}}>{clinic.heroVideo && playVideo && <video src={clinic.heroVideo} poster={clinic.heroImage} autoPlay muted loop playsInline preload="metadata" onError={e=>{e.currentTarget.style.display='none'}}/>}</div><div className="a-hero-overlay"/><div className="a-hero-content"><p className="a-eyebrow"><span/> ODONTOLOGIA CONTEMPORÂNEA · ALPHAVILLE</p><h1>A arte de<br/>transformar<br/><em>sorrisos.</em></h1><p className="a-hero-desc">Um novo olhar sobre a odontologia. Cuidado individualizado, tecnologia e atenção em cada detalhe.</p><button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button></div>{clinic.doctorImage && <div className="a-hero-doctor" aria-hidden="true"><div className="a-doctor-halo"/><img className="a-hero-doctor-img" src={clinic.doctorImage} alt="" width="1536" height="2048" loading="eager" decoding="async"/><div className="a-hero-doctor-base"/></div>}<div className="a-hero-base" aria-hidden="true"/><div className="a-hero-foot"><a href="#clinica">↓ &nbsp; EXPLORE A EXPERIÊNCIA</a><span>01 — AUREA / CONCEITO</span></div></section>
+ return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=><a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
+ <main><CinematicHero book={book}/>
  <section className="a-about a-pad" id="clinica"><Reveal className="a-about-copy"><p className="a-eyebrow">01 / NOSSA ESSÊNCIA</p><h2>Seu sorriso.<br/><em>Sua história.</em></h2><p>Mais do que tratar dentes, acreditamos em compreender pessoas. A AUREA nasce como um conceito de odontologia que combina escuta, planejamento e um ambiente acolhedor.</p><a className="a-text-link" href="#tratamentos">Conheça nossos cuidados <Arrow/></a></Reveal><Reveal className="a-photo a-care-photo"><img src={clinic.careImage} alt="Imagem ilustrativa de atendimento odontológico" loading="lazy"/><span>PRECISÃO · ATENÇÃO · CUIDADO</span></Reveal></section>
  <section className="a-services a-pad" id="tratamentos"><Reveal className="a-section-head"><div><p className="a-eyebrow">02 / TRATAMENTOS</p><h2>Cuidado em<br/><em>cada detalhe.</em></h2></div><p>Possibilidades de tratamento planejadas de forma individual, sempre a partir de uma avaliação.</p></Reveal><div className="a-service-grid">{clinic.services.map(s=><Reveal key={s.n} className="a-service"><span>{s.n} /</span><h3>{s.title}</h3><p>{s.text}</p><button onClick={book} aria-label={`Solicitar avaliação de ${s.title}`}>Saiba mais <Arrow/></button></Reveal>)}</div></section>
  <section className="a-experience" style={{backgroundImage:`linear-gradient(90deg,#101a19f2,#101a1966),url(${clinic.detailImage})`}}><Reveal><p className="a-eyebrow">03 / EXPERIÊNCIA AUREA</p><h2>Precisão que se vê.<br/><em>Cuidado que se sente.</em></h2><p>Da primeira conversa ao acompanhamento, cada etapa merece atenção.</p><button className="a-btn" onClick={book}>Conheça a proposta <Arrow/></button></Reveal></section>

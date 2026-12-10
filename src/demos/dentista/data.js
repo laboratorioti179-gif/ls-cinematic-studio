@@ -4,11 +4,12 @@ export const clinic = {
   demo: true,
   whatsapp: '', // Número real com DDI e DDD, somente dígitos. Vazio = modo demonstração.
   location: 'Alphaville · São Paulo',
-  heroImage: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1920&q=82',
+  heroImage: '/media/dentista/hero-final.webp',
+  heroCounter: '/media/dentista/hero-counter.webp',
   careImage: 'https://images.unsplash.com/photo-1657470179447-0f5aa16daa91?auto=format&fit=crop&w=1200&q=80',
   detailImage: 'https://images.unsplash.com/photo-1685022036266-7db6e5161ee1?auto=format&fit=crop&w=1200&q=80',
   doctorImage: '/media/dentista/dentista-hero.webp',
-  heroVideo: '', // Ex.: '/media/dentista/hero.mp4' após inserir o vídeo na pasta public.
+  heroVideo: '/media/dentista/hero.mp4',
   services: [
     { n:'01', title:'Estética dental', text:'Planejamento individualizado para valorizar a harmonia do seu sorriso.' },
     { n:'02', title:'Implantodontia', text:'Avaliação e planejamento para reabilitação oral e recuperação da função mastigatória.' },

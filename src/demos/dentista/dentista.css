@@ -91,3 +91,25 @@
  .a-cinema-background{inset:0;transform:none}
 }
 @media(prefers-reduced-motion:reduce){.a-cinema-person,.a-cinema-background{transition:none!important;transform:none!important}.a-cinema .a-hero-content{animation:none!important}.a-cinema-person{opacity:1}}
+
+
+/* SOBRE NÓS — perfil editorial da fundadora, sem alterar a abertura cinematográfica. */
+.a-founder{background:var(--paper);color:var(--ink);text-align:center;border-bottom:1px solid #101a1918}
+.a-founder-heading{max-width:1000px;margin:0 auto clamp(32px,5vw,58px)}
+.a-founder-heading .a-eyebrow{color:#886c45}
+.a-founder h2 em{color:#8a704a}
+.a-founder-profile{max-width:760px;margin:0 auto}
+.a-founder-figure{margin:0 auto}
+.a-founder-portrait{position:relative;width:min(100%,320px);aspect-ratio:4/5;margin:0 auto;overflow:hidden;border:1px solid #b59d714d;background:radial-gradient(ellipse at 50% 26%,#e0e4d7 0%,#becabd 48%,#839b8b 100%);border-radius:160px 160px 8px 8px;box-shadow:0 16px 40px #243d3614}
+.a-founder-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.a-founder-figure figcaption{margin:26px 0 0}
+.a-founder-figure h3{font-size:clamp(30px,4.5vw,49px);line-height:1.1;color:#233b35}
+.a-founder-figure figcaption p{font-size:12px;letter-spacing:.075em;color:#57645a;margin:10px 0 0}
+.a-founder-story{max-width:680px;margin:34px auto 0}
+.a-founder-rule{display:block;width:48px;height:1px;background:#a48b5d;margin:0 auto 26px}
+.a-founder-story h4{font:400 26px/1.2 var(--serif);color:#233b35;margin:0 0 22px}
+.a-founder-story>p{font-size:clamp(15px,1.3vw,17px);color:#47574f;line-height:1.85;margin:0 0 20px;text-align:left}
+.a-founder-story blockquote{font:italic 400 clamp(22px,3vw,32px)/1.4 var(--serif);color:#846a40;margin:32px 0;padding:0 12px}
+.a-founder-story .a-btn{margin-top:2px}
+.a-founder-story .a-founder-demo{font-size:11px;color:#65736b;text-align:center;margin:22px 0 0}
+@media(max-width:650px){.a-founder-portrait{width:min(74vw,270px)}.a-founder-story{margin-top:28px}.a-founder-story>p{line-height:1.75}.a-founder-figure figcaption p{font-size:11px;letter-spacing:.025em}}

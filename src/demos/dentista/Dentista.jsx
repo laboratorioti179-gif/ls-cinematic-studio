@@ -81,9 +81,37 @@ export default function Dentista(){
  const [menu,setMenu]=useState(false); const dialog=useRef(null);
  const book=()=>dialog.current?.showModal();
  useEffect(()=>{document.title='AUREA Odontologia | Experiência demonstrativa';},[]);
- const nav=[['Início','#inicio'],['A clínica','#clinica'],['Tratamentos','#tratamentos'],['Contato','#contato']];
+ const nav=[['Início','#inicio'],['Sobre nós','#sobre-nos'],['A clínica','#clinica'],['Tratamentos','#tratamentos'],['Contato','#contato']];
  return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=><a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
  <main><CinematicHero book={book}/>
+
+ <section className="a-founder a-pad" id="sobre-nos" aria-labelledby="a-founder-title">
+   <Reveal className="a-founder-heading">
+     <p className="a-eyebrow">CONHEÇA A FUNDADORA</p>
+     <h2 id="a-founder-title">Por trás de <em>cada sorriso.</em></h2>
+   </Reveal>
+   <Reveal className="a-founder-profile">
+     <figure className="a-founder-figure">
+       <div className="a-founder-portrait">
+         <img src={clinic.doctorImage} alt="Retrato ilustrativo da fundadora fictícia da AUREA" width="1536" height="2048" loading="lazy" decoding="async"/>
+       </div>
+       <figcaption>
+         <h3>Dra. Helena Duarte</h3>
+         <p>Cirurgiã-dentista · Fundadora da AUREA</p>
+       </figcaption>
+     </figure>
+     <div className="a-founder-story">
+       <span className="a-founder-rule" aria-hidden="true"/>
+       <h4>Nossa história</h4>
+       <p>Desde o início da sua trajetória na odontologia, a Dra. Helena Duarte acreditava que cuidar de um sorriso era também uma forma de cuidar de uma história. O contato com pacientes que chegavam ao consultório com medo ou insegurança despertou nela o desejo de construir um espaço onde cada pessoa pudesse se sentir acolhida e ouvida.</p>
+       <p>Foi desse propósito que nasceu a AUREA Odontologia, em Alphaville. A clínica foi idealizada para reunir conhecimento técnico, planejamento individualizado e um atendimento próximo, em um ambiente tranquilo e preparado para respeitar o tempo de cada paciente.</p>
+       <p>À frente da AUREA, Helena conduz seu trabalho com uma convicção: a confiança começa na primeira conversa. Cada tratamento é pensado a partir das necessidades de quem chega, com atenção à saúde, ao bem-estar e à naturalidade do sorriso.</p>
+       <blockquote>“Antes de cuidar de um sorriso, é preciso conhecer a pessoa que existe por trás dele.”</blockquote>
+       <button className="a-btn" onClick={book}>Agende sua avaliação <Arrow/></button>
+       {clinic.demo && <p className="a-founder-demo">Perfil e história fictícios para demonstração do site.</p>}
+     </div>
+   </Reveal>
+ </section>
  <section className="a-about a-pad" id="clinica"><Reveal className="a-about-copy"><p className="a-eyebrow">01 / NOSSA ESSÊNCIA</p><h2>Seu sorriso.<br/><em>Sua história.</em></h2><p>Mais do que tratar dentes, acreditamos em compreender pessoas. A AUREA nasce como um conceito de odontologia que combina escuta, planejamento e um ambiente acolhedor.</p><a className="a-text-link" href="#tratamentos">Conheça nossos cuidados <Arrow/></a></Reveal><Reveal className="a-photo a-care-photo"><img src={clinic.careImage} alt="Imagem ilustrativa de atendimento odontológico" loading="lazy"/><span>PRECISÃO · ATENÇÃO · CUIDADO</span></Reveal></section>
  <section className="a-services a-pad" id="tratamentos"><Reveal className="a-section-head"><div><p className="a-eyebrow">02 / TRATAMENTOS</p><h2>Cuidado em<br/><em>cada detalhe.</em></h2></div><p>Possibilidades de tratamento planejadas de forma individual, sempre a partir de uma avaliação.</p></Reveal><div className="a-service-grid">{clinic.services.map(s=><Reveal key={s.n} className="a-service"><span>{s.n} /</span><h3>{s.title}</h3><p>{s.text}</p><button onClick={book} aria-label={`Solicitar avaliação de ${s.title}`}>Saiba mais <Arrow/></button></Reveal>)}</div></section>
  <section className="a-experience" style={{backgroundImage:`linear-gradient(90deg,#101a19f2,#101a1966),url(${clinic.detailImage})`}}><Reveal><p className="a-eyebrow">03 / EXPERIÊNCIA AUREA</p><h2>Precisão que se vê.<br/><em>Cuidado que se sente.</em></h2><p>Da primeira conversa ao acompanhamento, cada etapa merece atenção.</p><button className="a-btn" onClick={book}>Conheça a proposta <Arrow/></button></Reveal></section>

@@ -77,19 +77,92 @@ function Booking({ dialogRef }){
   function submit(e){e.preventDefault(); const service=new FormData(e.currentTarget).get('service'); if(clinic.demo || !clinic.whatsapp){setSent(true);return;} window.open(`https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de solicitar uma avaliação para '+service+'.')}`,'_blank','noopener,noreferrer');dialogRef.current.close();}
   return <dialog ref={dialogRef} className="a-dialog" onClose={()=>setSent(false)} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><div className="a-dialog-inner"><button className="a-close" aria-label="Fechar" onClick={()=>dialogRef.current.close()}>×</button><Mark className="a-dialog-mark"/><p className="a-eyebrow">SEU PRÓXIMO PASSO</p><h2>Solicite uma avaliação.</h2>{sent?<div role="status"><p>Fluxo de agendamento demonstrado com sucesso. Nenhuma informação foi enviada e nenhum horário foi reservado.</p><button className="a-btn" onClick={()=>dialogRef.current.close()}>Concluir <Arrow/></button></div>:<form onSubmit={submit}><p>{clinic.demo?'Este é um agendamento simulado. Nenhum dado pessoal é necessário.':'Escolha o motivo da consulta para iniciar o contato.'}</p><label htmlFor="a-service">Qual cuidado você procura?</label><select id="a-service" name="service" required defaultValue=""><option value="" disabled>Selecione uma opção</option>{clinic.services.map(s=><option key={s.n}>{s.title}</option>)}<option>Primeira avaliação</option></select><button className="a-btn" type="submit">{clinic.demo?'Simular solicitação':'Continuar no WhatsApp'} <Arrow/></button></form>}</div></dialog>
 }
+const clinicMenu = [
+  ['Visão geral', '#clinica'],
+  ['Nossa estrutura', '#estrutura'],
+  ['Tecnologia e segurança', '#tecnologia'],
+  ['Experiência do paciente', '#experiencia'],
+  ['Perguntas frequentes', '#perguntas']
+];
+
+function ClinicMenu({ onNavigate }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+  const trigger = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event) => {
+      if (!root.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+  return <div ref={root} className="a-clinic-nav" onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+    <button type="button" ref={trigger} className="a-clinic-trigger" aria-expanded={open} aria-controls="a-clinic-subnav" onClick={() => setOpen(value => !value)}>
+      A clínica <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    </button>
+    <div id="a-clinic-subnav" className="a-clinic-dropdown" hidden={!open}>
+      {clinicMenu.map(([name, url], i) => <a key={url} href={url} onClick={() => { setOpen(false); onNavigate(); }}><span className="a-clinic-index">0{i+1}</span><span>{name}</span><span aria-hidden="true" className="a-clinic-arrow">↗</span></a>)}
+    </div>
+  </div>;
+}
+
+function ClinicDetails({ book }) {
+  return <>
+    <section className="a-structure a-pad" id="estrutura" aria-labelledby="a-structure-title">
+      <Reveal className="a-clinic-heading">
+        <p className="a-eyebrow">A CLÍNICA / NOSSA ESTRUTURA</p>
+        <h2 id="a-structure-title">Um espaço feito <em>para acolher.</em></h2>
+        <p>Ambientes pensados para que a visita ao dentista seja tranquila, desde a chegada até o atendimento.</p>
+      </Reveal>
+      <div className="a-structure-grid">
+        <Reveal className="a-structure-card"><figure><img src="/media/dentista/clinica-recepcao.webp" alt="Recepção ilustrativa da clínica, com luz natural e acabamento em madeira" width="960" height="540" loading="lazy" decoding="async"/><figcaption>01 / RECEPÇÃO</figcaption></figure><h3>Bem-vindo à AUREA.</h3><p>Um ambiente agradável, com iluminação natural e espaços de espera confortáveis.</p></Reveal>
+        <Reveal className="a-structure-card"><figure><img src="/media/dentista/clinica-consultorio.webp" alt="Consultório odontológico ilustrativo com cadeira e equipamentos" width="960" height="540" loading="lazy" decoding="async"/><figcaption>02 / CONSULTÓRIO</figcaption></figure><h3>Conforto em cada detalhe.</h3><p>Salas organizadas, com privacidade e estrutura voltada ao cuidado individualizado.</p></Reveal>
+      </div>
+    </section>
+    <section className="a-technology a-pad" id="tecnologia" aria-labelledby="a-technology-title">
+      <Reveal className="a-clinic-heading">
+        <p className="a-eyebrow">A CLÍNICA / TECNOLOGIA E SEGURANÇA</p>
+        <h2 id="a-technology-title">Cuidado com <em>precisão.</em></h2>
+        <p>O conceito AUREA reúne planejamento, tecnologia e atenção à segurança em cada etapa da jornada.</p>
+      </Reveal>
+      <div className="a-technology-grid">
+        {[
+          ['01','Planejamento individualizado','Avaliação cuidadosa e recursos de diagnóstico indicados conforme as necessidades de cada paciente.'],
+          ['02','Tecnologia odontológica','Recursos digitais e equipamentos de apoio ao planejamento e à comunicação durante o tratamento.'],
+          ['03','Biossegurança','A proposta inclui processos de higienização, esterilização de instrumentos e organização do ambiente clínico.'],
+          ['04','Atendimento humanizado','Escuta, explicação das alternativas e respeito ao ritmo de cada pessoa.']
+        ].map(([n,title,description]) => <Reveal className="a-technology-card" key={n}><span>{n} /</span><h3>{title}</h3><p>{description}</p></Reveal>)}
+      </div>
+      <Reveal className="a-technology-cta"><button className="a-btn" onClick={book}>Conheça nossa proposta <Arrow/></button>{clinic.demo && <p>Ambientes e recursos ilustrativos deste projeto conceitual.</p>}</Reveal>
+    </section>
+  </>;
+}
+
 export default function Dentista(){
  const [menu,setMenu]=useState(false); const dialog=useRef(null);
  const book=()=>dialog.current?.showModal();
  useEffect(()=>{document.title='AUREA Odontologia | Experiência demonstrativa';},[]);
  const nav=[['Início','#inicio'],['A clínica','#clinica'],['Tratamentos','#tratamentos'],['Sobre nós','#sobre-nos'],['Contato','#contato']];
- return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=><a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
+ return <div className="a-site"><header className="a-header"><a href="#inicio" aria-label="Aurea, início"><Brand/></a><button className="a-menu" aria-expanded={menu} aria-controls="a-nav" aria-label={menu?'Fechar menu':'Abrir menu'} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button><nav id="a-nav" className={menu?'a-nav open':'a-nav'}>{nav.map(([name,url])=>url==='#clinica'?<ClinicMenu key={url} onNavigate={()=>setMenu(false)}/>:<a href={url} key={url} onClick={()=>setMenu(false)}>{name}</a>)}<button className="a-nav-mobile" onClick={()=>{setMenu(false);book()}}>Agendar avaliação ↗</button></nav><button className="a-header-cta" onClick={book}>Agendar avaliação <Arrow/></button></header>
  <main><CinematicHero book={book}/>
 
 
  <section className="a-about a-pad" id="clinica"><Reveal className="a-about-copy"><p className="a-eyebrow">01 / NOSSA ESSÊNCIA</p><h2>Seu sorriso.<br/><em>Sua história.</em></h2><p>Mais do que tratar dentes, acreditamos em compreender pessoas. A AUREA nasce como um conceito de odontologia que combina escuta, planejamento e um ambiente acolhedor.</p><a className="a-text-link" href="#tratamentos">Conheça nossos cuidados <Arrow/></a></Reveal><Reveal className="a-photo a-care-photo"><img src={clinic.careImage} alt="Imagem ilustrativa de atendimento odontológico" loading="lazy"/><span>PRECISÃO · ATENÇÃO · CUIDADO</span></Reveal></section>
+ <ClinicDetails book={book}/>
  <section className="a-services a-pad" id="tratamentos"><Reveal className="a-section-head"><div><p className="a-eyebrow">02 / TRATAMENTOS</p><h2>Cuidado em<br/><em>cada detalhe.</em></h2></div><p>Possibilidades de tratamento planejadas de forma individual, sempre a partir de uma avaliação.</p></Reveal><div className="a-service-grid">{clinic.services.map(s=><Reveal key={s.n} className="a-service"><span>{s.n} /</span><h3>{s.title}</h3><p>{s.text}</p><button onClick={book} aria-label={`Solicitar avaliação de ${s.title}`}>Saiba mais <Arrow/></button></Reveal>)}</div></section>
- <section className="a-experience" style={{backgroundImage:`linear-gradient(90deg,#101a19f2,#101a1966),url(${clinic.detailImage})`}}><Reveal><p className="a-eyebrow">03 / EXPERIÊNCIA AUREA</p><h2>Precisão que se vê.<br/><em>Cuidado que se sente.</em></h2><p>Da primeira conversa ao acompanhamento, cada etapa merece atenção.</p><button className="a-btn" onClick={book}>Conheça a proposta <Arrow/></button></Reveal></section>
- <section className="a-faq a-pad"><Reveal><p className="a-eyebrow">04 / PERGUNTAS FREQUENTES</p><h2>Antes da<br/><em>primeira visita.</em></h2></Reveal><div>{clinic.faq.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>
+ <section className="a-experience" id="experiencia" style={{backgroundImage:`linear-gradient(90deg,#101a19f2,#101a1966),url(${clinic.detailImage})`}}><Reveal><p className="a-eyebrow">03 / EXPERIÊNCIA AUREA</p><h2>Precisão que se vê.<br/><em>Cuidado que se sente.</em></h2><p>Da primeira conversa ao acompanhamento, cada etapa merece atenção.</p><button className="a-btn" onClick={book}>Conheça a proposta <Arrow/></button></Reveal></section>
+ <section className="a-faq a-pad" id="perguntas"><Reveal><p className="a-eyebrow">04 / PERGUNTAS FREQUENTES</p><h2>Antes da<br/><em>primeira visita.</em></h2></Reveal><div>{clinic.faq.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>
  <section className="a-founder a-pad" id="sobre-nos" aria-labelledby="a-founder-title">
    <Reveal className="a-founder-heading">
      <p className="a-eyebrow">CONHEÇA A FUNDADORA</p>

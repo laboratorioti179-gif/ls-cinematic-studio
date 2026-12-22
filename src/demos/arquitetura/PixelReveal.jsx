@@ -23,8 +23,9 @@ export default function PixelReveal({ photo, plan }) {
     const cells = new Map();
     let width = 0, height = 0, dpr = 1, tile = 12, columns = 0, rows = 0, frame = 0, previous = null, ready = false, disposed = false;
     function resize() {
-      const rect = el.getBoundingClientRect();
-      width = Math.round(rect.width); height = Math.round(rect.height);
+      // Use untransformed CSS box dimensions so the canvas remains aligned
+      // even while the entrance animation is scaling the entire image.
+      width = el.clientWidth; height = el.clientHeight;
       if (!width || !height) return;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       layer.width = buffer.width = Math.round(width * dpr);
@@ -84,7 +85,10 @@ export default function PixelReveal({ photo, plan }) {
     function reveal(event) {
       if (!ready || !width || disposed) return;
       const rect = el.getBoundingClientRect();
-      const x = event.clientX - rect.left, y = event.clientY - rect.top, now = performance.now();
+      if (!rect.width || !rect.height) return;
+      const x = (event.clientX - rect.left) * width / rect.width;
+      const y = (event.clientY - rect.top) * height / rect.height;
+      const now = performance.now();
       if (x < 0 || y < 0 || x > width || y > height) return;
       const distance = previous ? Math.hypot(x - previous.x, y - previous.y) : 0;
       if (previous && now - previous.time < 200 && distance < width * .4) {

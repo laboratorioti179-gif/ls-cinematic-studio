@@ -2,3 +2,6 @@
 
 /* Capa exclusiva do demonstrativo de arquitetura. */
 .studio-card-live[href="/arquitetura"]{background:linear-gradient(105deg,#151b16eb,#151b1650),url('/media/arquitetura/casa-horizonte.webp') center/cover,#30372a;}
+
+/* Capa exclusiva da demonstração imobiliária. */
+.studio-card-live[href="/imobiliaria"]{background:linear-gradient(105deg,#101b25ef,#101b2540),url('/media/imobiliaria/altana-fachada.webp') center/cover,#233b45;}

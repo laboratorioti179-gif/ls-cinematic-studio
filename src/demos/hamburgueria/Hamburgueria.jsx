@@ -9,44 +9,73 @@ const items=[
   {id:'frango',name:'Frango Crocante',description:'Frango empanado, alface, cebola roxa e molho cremoso no pão brioche.',price:31.90,image:'frango.webp'}
 ];
 const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-// Each crop comes from the same transparent ingredient sheet (1024×1536).
-// The absolute positions overlap the ingredients in natural burger assembly order.
-const layers=[
-  {name:'Pão inferior',x:134,y:1305,w:738,h:218,top:575,direction:-1,delay:0},
-  {name:'Carne na brasa',x:142,y:1035,w:726,h:244,top:442,direction:1,delay:.21},
-  {name:'Queijo',x:128,y:824,w:745,h:205,top:389,direction:-1,delay:.42},
-  {name:'Tomate',x:139,y:584,w:726,h:199,top:324,direction:1,delay:.63},
-  {name:'Alface',x:112,y:333,w:798,h:208,top:257,direction:-1,delay:.84},
-  {name:'Pão superior',x:147,y:11,w:723,h:280,top:134,direction:1,delay:1.05,topBun:true}
+// Transparent food photography sprites; layout uses the same 840-unit stage as the original.
+const bread={name:'Pão inferior',x:134,y:1305,w:738,h:218,top:575};
+const meat={name:'Carne na brasa',x:142,y:1035,w:726,h:244,top:442};
+const cheese={name:'Queijo',x:128,y:824,w:745,h:205,top:389};
+const tomato={name:'Tomate',x:139,y:584,w:726,h:199,top:324};
+const lettuce={name:'Alface',x:112,y:333,w:798,h:208,top:257};
+const bun={name:'Pão superior',x:147,y:11,w:723,h:280,top:134,topBun:true};
+// New transparent bacon, pickle and onion photographs.
+const bacon={name:'Bacon crocante',sheet:'extras.webp',x:45,y:234,w:935,h:259,displayW:755,displayH:155,top:278};
+const pickles={name:'Picles',sheet:'extras.webp',x:62,y:700,w:901,h:212,displayW:730,displayH:112,top:200};
+const onion={name:'Cebola caramelizada',sheet:'extras.webp',x:69,y:1120,w:891,h:233,displayW:725,displayH:112,top:332};
+const burgers=[
+  {id:'bacon',name:'Bacon Fumaça',position:'left',offset:.08,first:1,layers:[
+    bread,meat,cheese,onion,bacon,{...bun,top:112}
+  ]},
+  {id:'salada',name:'X-Salada da Brasa',position:'center',offset:0,first:-1,layers:[
+    bread,meat,cheese,tomato,lettuce,bun
+  ]},
+  {id:'smash',name:'Duplo Incêndio',position:'right',offset:.16,first:-1,layers:[
+    bread,{...meat,top:468,displayH:166},
+    {...cheese,top:414,displayH:128},
+    {...meat,top:340,displayH:166},
+    {...cheese,top:286,displayH:128},
+    {...pickles,top:246,displayH:82},
+    {...onion,top:200,displayH:84},
+    {...bun,top:36}
+  ]}
 ];
 function BurgerAssembly(){
   const [run,setRun]=useState(0);
   const [ready,setReady]=useState(false);
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
-    const img=new Image();let cancelled=false;
-    img.onload=()=>{if(!cancelled)setReady(true)};
-    img.onerror=()=>{if(!cancelled)setFailed(true)};
-    img.src=media+'ingredientes.webp';
-    return()=>{cancelled=true;img.onload=img.onerror=null};
+    let cancelled=false;
+    const preload=name=>new Promise((resolve,reject)=>{
+      const img=new Image();img.onload=resolve;img.onerror=reject;img.src=media+name;
+    });
+    Promise.all(['ingredientes.webp','extras.webp'].map(preload))
+      .then(()=>{if(!cancelled)setReady(true)})
+      .catch(()=>{if(!cancelled)setFailed(true)});
+    return()=>{cancelled=true};
   },[]);
   return <div className="pb-assembly">
     <div className="pb-assembly-glow" aria-hidden="true"/>
-    <div className="pb-stage" role="img" aria-label="X-salada completo, formado por pão, carne, queijo, tomate e alface">
-      {ready&&!failed?<div key={run} className="pb-stack" aria-hidden="true">
-        <div className="pb-burger-shadow"/>
-        {layers.map((layer,i)=><div key={layer.name} className={layer.topBun?"pb-layer pb-layer-top":"pb-layer"} style={{
-          width:(layer.w/840*100)+'%',height:(layer.h/840*100)+'%',
-          left:((840-layer.w)/2/840*100)+'%',top:(layer.top/840*100)+'%',
-          zIndex:i+1,'--delay':layer.delay+'s','--direction':layer.direction
-        }}><img src={media+'ingredientes.webp'} draggable="false" alt="" style={{
-          width:(1024/layer.w*100)+'%',height:(1536/layer.h*100)+'%',left:(-layer.x/layer.w*100)+'%',top:(-layer.y/layer.h*100)+'%'
-        }}/></div>)}
-      </div>:<img className="pb-stage-fallback" alt="" src={media+'x-salada.webp'}/>}
+    <div className="pb-stage pb-trio-stage" role="img" aria-label="Três lanches: Bacon Fumaça, X-Salada da Brasa e Duplo Incêndio, montados ingrediente por ingrediente">
+      <div key={run} className="pb-stack" aria-hidden="true">
+        {burgers.map(burger=><div key={burger.id} className={'pb-burger pb-burger-'+burger.position}>
+          {ready&&!failed?<><div className="pb-burger-shadow"/>
+            {burger.layers.map((layer,i)=>{
+              const w=layer.displayW||layer.w,h=layer.displayH||layer.h;
+              const delay=burger.offset+i*(1.05/(burger.layers.length-1));
+              return <div key={i+'-'+layer.name} className={layer.topBun?"pb-layer pb-layer-top":"pb-layer"} style={{
+                width:(w/840*100)+'%',height:(h/840*100)+'%',
+                left:((840-w)/2/840*100)+'%',top:(layer.top/840*100)+'%',
+                zIndex:i+1,'--delay':delay+'s','--direction':burger.first*(i%2===0?1:-1)
+              }}><img src={media+(layer.sheet||'ingredientes.webp')} draggable="false" alt="" style={{
+                width:((layer.sheetW||1024)/layer.w*100)+'%',height:((layer.sheetH||1536)/layer.h*100)+'%',
+                left:(-layer.x/layer.w*100)+'%',top:(-layer.y/layer.h*100)+'%'
+              }}/></div>
+            })}
+          </>:<img className="pb-stage-fallback" alt="" src={media+items.find(item=>item.id===burger.id).image}/>}
+        </div>)}
+      </div>
     </div>
     <div className="pb-assembly-footer">
-      <div><span className="pb-assembly-caption">O CLÁSSICO DA CASA</span><strong>X-Salada da Brasa</strong></div>
-      <button type="button" className="pb-replay" onClick={()=>setRun(v=>v+1)} disabled={!ready||failed} aria-label="Repetir montagem do X-salada"><span aria-hidden="true">↻</span> Rever montagem</button>
+      <div><span className="pb-assembly-caption">OS CLÁSSICOS DA CASA</span><strong>Bacon · X-Salada · Duplo</strong></div>
+      <button type="button" className="pb-replay" onClick={()=>setRun(v=>v+1)} disabled={!ready||failed} aria-label="Repetir montagem dos três lanches"><span aria-hidden="true">↻</span> Rever montagem</button>
     </div>
   </div>;
 }
@@ -89,7 +118,7 @@ export default function Hamburgueria(){
         <h1><span>FOME</span><span>DE <em>BRASA.</em></span></h1>
         <p>Carne na brasa, queijo derretendo e ingredientes frescos. O sabor de um bom hambúrguer, sem complicação.</p>
         <a href="#cardapio" className="pb-primary">Explorar cardápio <span>↗</span></a>
-        <div className="pb-hero-note"><i aria-hidden="true"/> Assista ao X-salada ganhando forma.</div>
+        <div className="pb-hero-note"><i aria-hidden="true"/> Assista aos três lanches ganhando forma.</div>
       </div>
       <BurgerAssembly/>
     </section>

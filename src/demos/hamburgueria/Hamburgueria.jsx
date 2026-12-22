@@ -12,12 +12,12 @@ const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 // Each crop comes from the same transparent ingredient sheet (1024×1536).
 // The absolute positions overlap the ingredients in natural burger assembly order.
 const layers=[
-  {name:'Pão inferior',x:134,y:1305,w:738,h:218,top:575,dx:0,dy:-90,delay:.15},
-  {name:'Carne na brasa',x:142,y:1035,w:726,h:244,top:442,dx:95,dy:-110,delay:.72},
-  {name:'Queijo',x:128,y:824,w:745,h:205,top:389,dx:-70,dy:-105,delay:1.29},
-  {name:'Tomate',x:139,y:584,w:726,h:199,top:324,dx:110,dy:-110,delay:1.86},
-  {name:'Alface',x:112,y:333,w:798,h:208,top:257,dx:-80,dy:-100,delay:2.43},
-  {name:'Pão superior',x:147,y:11,w:723,h:280,top:95,dx:0,dy:-135,delay:3}
+  {name:'Pão inferior',x:134,y:1305,w:738,h:218,top:575,direction:-1,delay:0},
+  {name:'Carne na brasa',x:142,y:1035,w:726,h:244,top:442,direction:1,delay:.21},
+  {name:'Queijo',x:128,y:824,w:745,h:205,top:389,direction:-1,delay:.42},
+  {name:'Tomate',x:139,y:584,w:726,h:199,top:324,direction:1,delay:.63},
+  {name:'Alface',x:112,y:333,w:798,h:208,top:257,direction:-1,delay:.84},
+  {name:'Pão superior',x:147,y:11,w:723,h:280,top:134,direction:1,delay:1.05,topBun:true}
 ];
 function BurgerAssembly(){
   const [run,setRun]=useState(0);
@@ -35,10 +35,10 @@ function BurgerAssembly(){
     <div className="pb-stage" role="img" aria-label="X-salada completo, formado por pão, carne, queijo, tomate e alface">
       {ready&&!failed?<div key={run} className="pb-stack" aria-hidden="true">
         <div className="pb-burger-shadow"/>
-        {layers.map((layer,i)=><div key={layer.name} className="pb-layer" style={{
+        {layers.map((layer,i)=><div key={layer.name} className={layer.topBun?"pb-layer pb-layer-top":"pb-layer"} style={{
           width:(layer.w/840*100)+'%',height:(layer.h/840*100)+'%',
           left:((840-layer.w)/2/840*100)+'%',top:(layer.top/840*100)+'%',
-          zIndex:i+1,'--delay':layer.delay+'s','--dx':layer.dx+'px','--dy':layer.dy+'px'
+          zIndex:i+1,'--delay':layer.delay+'s','--direction':layer.direction
         }}><img src={media+'ingredientes.webp'} draggable="false" alt="" style={{
           width:(1024/layer.w*100)+'%',height:(1536/layer.h*100)+'%',left:(-layer.x/layer.w*100)+'%',top:(-layer.y/layer.h*100)+'%'
         }}/></div>)}
